@@ -1,5 +1,7 @@
 # ML307 (Inc)
 
+MQTT 命令与接收语义见[MQTT 控制说明](MQTT_CONTROL.md)；UART、会话与业务裁决仍由产品负责。
+
 `ml307.h` 的 CPIN/MCCID 查询复用 `ml307_at.c` 目录与通用响应解析器，
 分别生成 `AT+CPIN?\r\n` 和 `AT+MCCID\r\n`。枚举追加以保留旧值。
 SIM 响应必须有成功最终结果和完整非空字段；MCCID 只接受完整的 18–22 位

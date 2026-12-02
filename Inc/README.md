@@ -11,6 +11,8 @@
 | ST7305 显示 | [lcd_st7305.h](Display/LCD/lcd_st7305.h)、[显示说明](Display/README.md) | 总线、面板 Profile、Reset、延时、缓冲区、旋转方向 |
 | AT 恢复 | [AtChannelRecovery.h](AT/AtChannelRecovery.h) | 模组命令、Ready 判定、硬件动作与业务策略 |
 | 通信适配 | [CommAdapter.h](Net/CommAdapter.h)、[ConnectTransport.h](Net/ConnectTransport.h) | 产品 adapter ID、具体驱动绑定、承载选择/故障策略 |
+| ML307 / EWM103 | [ML307 接口与 TLS](ML307/README.md)、[MQTT 控制](ML307/MQTT_CONTROL.md)、[EWM103 接入](EWM103/README.md) | UART 会话、超时、重试、承载选择与业务消费 |
+| 摄像头 | [OV5640 / OV2640 接入](Camera/README.md) | SCCB/I2C、DCMI/DMA、引脚、时钟及帧缓冲 |
 | AT 组帧／编解码 | [AT](AT/) | 接收字节、长度、会话对象与超时策略 |
 | 存储／验签 | [Flash](Flash/) | 后端、事务、分区、产品信任策略 |
 | 总线／协议 | [Bus](Bus/)、[Protocol](Protocol/) | 具体外设和执行策略 |
@@ -38,8 +40,13 @@ RTOS 延时时，才要求在对应调度环境中初始化，通用驱动本身
 
 ## 尚未完成统一化的模块
 
-`Auxiliary`、`UartReceive`、部分 Bootloader 平台代码，以及 ST7789/EPD 旧后端仍有
-HAL、全局句柄或宏配置依赖。保留这些模块不表示已经满足显式依赖注入约定。
+[Auxiliary.h](Auxiliary.h) 已通过 `AuxiliaryConfig` 显式提供 RTC、可选 debug UART
+和恢复时钟回调，不再隐式选择全局 UART/RTC/时钟符号；当前实现仍依赖 F4 HAL 电源接口。
+[UartReceive.h](UartReceive.h) 由产品注册 UART 句柄、接收与丢帧回调，配置共享或专用 owner；
+它仍依赖生成的 `main.h`、HAL 类型及 RTOS/裸机适配，不能称为平台无关代码。
+所有权、预算和移植约束以[工程契约](ENGINEERING_CONTRACTS.md)为准。
+
+部分 Bootloader 平台代码与 ST7789/EPD 旧后端仍有 HAL 或宏配置依赖。
 移植前阅读各自头文件／源码，不要套用 ST7305 的绑定方式或自动搬入板级参数。
 Bootloader 的参考说明已合并到仓库根目录 [README](../README.md)；STM32F411 示例位于
 [Examples/BootloaderSTM32F411](../Examples/BootloaderSTM32F411/)。

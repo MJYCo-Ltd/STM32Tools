@@ -31,7 +31,7 @@ STM32Tools/
 ## 主要模块
 
 - `AT/`：AT 文本编解码、分行/长度帧解析、通用 AT 通道恢复状态机；
-- `ML307/`、`EWM103/`：通信模组命令组包和响应解析，不直接决定产品业务；
+- [ML307](Inc/ML307/README.md)、[EWM103](Inc/EWM103/README.md)：通信模组命令组包和响应解析，不直接决定产品业务；
   ML307 SSL transaction 的 Inspect/Consume 可传 `NULL, 0` 省去证书回读副本：
   仍校验完整长度帧、最终响应、复位边界、证书长度及逐字节内容，直接比较响应内的只读数据。
   响应与独立的预期证书须在调用期间保持有效且不变，不保留响应指针；原复制接口兼容。
@@ -39,7 +39,8 @@ STM32Tools/
 - `Flash/`：NOR Backend、分区、掉电安全记录、DualBank、固件槽、签名验证；
 - `Protocol/`：Modbus、HTTP Range、MQTT 行收集等协议组件；
 - `Bus/`：I2C、RS485、Modbus 队列等总线抽象和 STM32 Port；
-- `Display/`：显示控制器、统一 SPI 显示和绘图接口；
+- [Display](Inc/Display/README.md)：显示控制器、统一 SPI 显示和绘图接口；
+- [Camera](Inc/Camera/README.md)：OV5640/OV2640 驱动的板级资源与移植说明；
 - `Button`：双边沿 EXTI、软件消抖及短按/长按/超长按状态机；
 - `Bootloader`：安装、试运行、回滚和看门狗策略组件；
 - `Time/`、`Common`、`ValueFormat`：通用工具。
@@ -104,7 +105,9 @@ STM32Tools/
 
 依赖：`Flash/storage_*`、`W25Q`、`Common`、STM32 HAL Flash。
 
-### 产品侧接入要求
+### 产品侧接入要求（以下地址仅对应上述 F411 示例）
+
+按实际 MCU 和产品分区调整链接脚本、向量偏移和 Manifest 目标地址，不要求其他产品使用 F411 文件或此布局。配置头也接受 `BOOTLOADER_CONFIG_HEADER` 别名，与 `STM32TOOLS_BOOT_CONFIG_HEADER` 不可同时定义。
 
 1. App 链接脚本 `STM32F411xx_FLASH.ld`：`FLASH ORIGIN=0x08020000, LENGTH=384K`；
 2. `system_stm32f4xx.c`：开启 `USER_VECT_TAB_ADDRESS`，`VECT_TAB_OFFSET=0x20000`；
@@ -145,7 +148,7 @@ CONFIRMED / IDLE + 连续 IWDG 达到 max_watchdog_storm
   → ROLLBACK；无回滚包则 SafeHold
 ```
 
-### 烧录顺序
+### 烧录顺序（以下地址仅对应上述 F411 示例）
 
 1. 先烧 Bootloader 到 `0x08000000`；
 2. 再烧 Application 到 `0x08020000`（或合并 bin）；
@@ -162,7 +165,14 @@ CONFIRMED / IDLE + 连续 IWDG 达到 max_watchdog_storm
 
 ## 旧整板示例
 
-原根目录 `main.c`、`Src/freertos.c` 和 `stm32f103_c8t6.resc` 已移到 `Examples/LegacyF103/`。它们只用于历史硬件参考，不应被应用工程自动收集，也不代表公共库支持该整板工程。
+原根目录 `main.c`、`Src/freertos.c` 和 `stm32f103_c8t6.resc` 已移到 [Examples/LegacyF103](Examples/LegacyF103/README.md)。它们只用于历史硬件参考，不应被应用工程自动收集，也不代表公共库支持该整板工程。
+
+## 文档入口
+
+- [接口与迁移索引](Inc/README.md)：按现有模块查阅接口、驱动接入和可编译示例。
+- [工程契约](Inc/ENGINEERING_CONTRACTS.md)：Auxiliary、UART owner/丢帧、公用类型与 ABI、按键、MQTT 长度帧及 Bootloader 产品配置。
+- [宿主验证](Test/README.md)：现有 CMake/CTest、非默认 UART 预算与审计回归、CI 证据及实机边界。
+- [分页显示与有界日志流](docs/FLASH_BACKED_RAM.md)：ST7305 分页绘制、帧缓冲及日志传输边界；不把 SPI NOR 映射为 CPU RAM。
 
 ## 测试
 
@@ -217,6 +227,6 @@ ctest --test-dir build/test --output-on-failure
 ## Consolidated correctness and component contracts
 
 See [ENGINEERING_CONTRACTS](Inc/ENGINEERING_CONTRACTS.md) for checked Auxiliary,
-UART loss/fairness, bounded button history, text MQTT boundaries, HealthMonitor
+UART loss/fairness, bounded button history, text and binary length-frame MQTT boundaries, HealthMonitor
 and named CMake targets. These changes are source/ABI migrations, not an
 automatic hardware or low-power port for every STM32 family.

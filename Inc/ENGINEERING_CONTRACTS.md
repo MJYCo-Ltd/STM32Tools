@@ -20,13 +20,13 @@ arbitrarily from a live RTOS task. No RTC/LSE or modem reset pins are invented.
 `valid_fields` identifies measured fields; CPU load remains unmeasured. This is
 an intentional native-struct ABI change: rebuild users; do not serialize this
 structure. `IOInfo` is in `IOStatistics.h` (included by Auxiliary for compatibility).
-The old unimplemented `ReadFlash` declaration is removed.
+The old unimplemented `ReadFlash` declaration is removed. `IOInfo.h` is only a compatibility include for `IOStatistics.h`; do not introduce another IOInfo type.
 
 ## UART ownership and bounded servicing
 
 Configure the UART registry and loss callback before concurrent RX/service.
 One task owns ProcessUart/ProcessUartBudget and services default ports
-round-robin with an 8-chunk default budget. Ports registered through
+round-robin with a global `UART_RECEIVE_PROCESS_BUDGET` (default 8 chunks, valid 1..65535), not a separate budget per port. Ports registered through
 `UartReceive_AddDedicated` are excluded from the global pump and pending check.
 Their sole owner calls `UartReceive_ProcessPort`, optionally blocking on the
 same RX queue with a timeout in kernel ticks. Callbacks do bounded work and
@@ -92,6 +92,19 @@ operation leases cannot be renewed while active, and do not excuse other tasks.
 An offline network or a failed peripheral reading is not, by itself, a stalled
 state machine. Hardware refresh ownership and OTA confirmation policy belong
 to the product.
+
+## Bootloader configuration and source compatibility
+
+The product supplies its own memory map through `STM32TOOLS_BOOT_CONFIG_HEADER`
+or explicit memory macros. `BOOTLOADER_CONFIG_HEADER` is an accepted alias;
+defining both header spellings is rejected. The F411 linker files are examples,
+not mandatory board choices or an implicit map for other products.
+
+Button, STMSTATUS and StorageFirmwareSlot native layouts have changed from the
+old branch APIs: rebuild consumers and use their initializers, not serialized
+RAM layouts. These changes do not redefine existing on-flash formats.
+`System/HealthMonitor.h` is the sole implementation; the experimental
+`Services/HealthMonitor.h` API is not retained.
 
 ## Named CMake components
 

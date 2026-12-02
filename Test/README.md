@@ -34,6 +34,20 @@ Its lock manifest selects the exact library commit. No private signing key is
 needed for ordinary host tests; the product-signed image integration test is
 explicitly skipped when its external signed artifact is absent.
 
+`Test/CMakeLists.txt` includes `AuditTests.cmake` in the normal suite.
+Its MQTT boundaries, queued button edges, checked Auxiliary failures,
+HealthMonitor semantics and component aliases remain active regressions.
+`uart_budget_override_test` compiles the real UART consumer with the non-default
+global `UART_RECEIVE_PROCESS_BUDGET=2`; this complements the default-budget and
+bare-metal tests. Firmware-slot successful erase/CRC milestones and failed-erase
+non-progress are checked in `storage_test.c`.
+
+The existing native CI matrix uses GCC Debug, GCC Release and Clang ASan/UBSan,
+with revision, compiler, build and JUnit evidence. Consult the actual revision's
+logs rather than old branch test counts or publication statements. Host tests
+cannot prove EXTI/DMA timing, interrupt priorities, stack/heap margins, physical
+Flash power-cut recovery, low-power wake performance or product UART-loss routing.
+
 Passing host tests is not an ARM link, an OTA/signing validation, or an on-board
 acceptance test. Do not describe fixture tests or an explicitly selected subset
 as a full product-suite run.

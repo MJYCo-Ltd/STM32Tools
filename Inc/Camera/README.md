@@ -3,7 +3,7 @@
 主要文件
 - `Inc/Camera/ov5640_user.h` — 用户层封装，需实现硬件相关回调与引脚定义。
 - `Src/Camera/ov5640.c`、`Src/Camera/ov2640.c` — 驱动实现（DCMI / I2C 配置）。
-- `Src/Camera/OV5640_INIT_Config_vs_Common.md` — 两套 OV5640 配置对比（240×240 参考配置）。
+- [OV5640 配置对比](../../Src/Camera/OV5640_INIT_Config_vs_Common.md) — 两套 OV5640 配置对比（240×240 参考配置）。
 
 初始化顺序（OV5640）
 ```
