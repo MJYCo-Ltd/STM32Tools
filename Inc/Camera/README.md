@@ -1,8 +1,8 @@
 # Camera — OV5640 / OV2640 使用与移植说明
 
 主要文件
-- `Inc/Camera/ov5640_user.h` — 用户层封装，需实现硬件相关回调与引脚定义。
-- `Src/Camera/ov5640.c`、`Src/Camera/ov2640.c` — 驱动实现（DCMI / I2C 配置）。
+- `Drivers/Camera/Inc/Camera/ov5640_user.h` — 用户层封装，需实现硬件相关回调与引脚定义。
+- `Drivers/Camera/Src/Camera/ov5640.c`、`Drivers/Camera/Src/Camera/ov2640.c` — 驱动实现（DCMI / I2C 配置）。旧工程可继续编译 Src/Camera 下的转发源。每个驱动只选一个源码入口，避免重复定义。
 - [OV5640 配置对比](../../Src/Camera/OV5640_INIT_Config_vs_Common.md) — 两套 OV5640 配置对比（240×240 参考配置）。
 
 初始化顺序（OV5640）
